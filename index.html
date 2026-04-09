@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AuthentiCheck – Fake Product Detector</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" defer></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <span class="logo-icon">🛡️</span>
+      <span class="logo-text">AuthentiCheck</span>
+    </div>
+    <p class="tagline">Multi-Layer Fake Product Detection System</p>
+  </header>
+
+  <!-- Progress Steps -->
+  <div class="steps-bar">
+    <div class="step active" id="step-indicator-1">
+      <div class="step-num">1</div>
+      <div class="step-label">QR Scan</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step" id="step-indicator-2">
+      <div class="step-num">2</div>
+      <div class="step-label">Reviews</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step" id="step-indicator-3">
+      <div class="step-num">3</div>
+      <div class="step-label">Seller</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step" id="step-indicator-4">
+      <div class="step-num">4</div>
+      <div class="step-label">Report</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step" id="step-indicator-5">
+      <div class="step-num">5</div>
+      <div class="step-label">Result</div>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <main class="container">
+
+    <!-- STEP 1: QR CODE SCANNING -->
+    <section class="card" id="section-1">
+      <div class="card-header">
+        <span class="card-icon">📷</span>
+        <h2>Step 1: QR Code Verification</h2>
+      </div>
+      <p class="card-desc">Scan the product's QR code using your camera or enter the Product ID manually.</p>
+
+      <div class="qr-wrapper">
+        <div id="qr-reader"></div>
+        <div class="qr-controls">
+          <button class="btn btn-primary" id="startScanBtn" onclick="startScan()">
+            <i class="fas fa-camera"></i> Start Camera Scan
+          </button>
+          <button class="btn btn-danger hidden" id="stopScanBtn" onclick="stopScan()">
+            <i class="fas fa-stop"></i> Stop Camera
+          </button>
+        </div>
+      </div>
+
+      <div class="divider"><span>OR</span></div>
+
+      <div class="manual-entry">
+        <label>Enter Product ID Manually</label>
+        <div class="input-row">
+          <input type="text" id="productIdInput" placeholder="e.g. PROD001, PROD002, PROD003..." />
+          <button class="btn btn-secondary" onclick="verifyManual()">Verify</button>
+        </div>
+      </div>
+
+      <div id="qr-result-box" class="result-box hidden"></div>
+
+      <div class="nav-btns">
+        <button class="btn btn-next" id="nextBtn1" onclick="goToStep(2)" disabled>
+          Next: Review Analysis →
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 2: REVIEW SENTIMENT ANALYSIS -->
+    <section class="card hidden" id="section-2">
+      <div class="card-header">
+        <span class="card-icon">📝</span>
+        <h2>Step 2: Review Sentiment Analysis</h2>
+      </div>
+      <p class="card-desc">Add customer reviews about the product. The system will analyze their sentiment.</p>
+
+      <div class="review-input-area">
+        <textarea id="reviewInput" placeholder="Type a review here and click Add Review..."></textarea>
+        <button class="btn btn-primary" onclick="addReview()">
+          <i class="fas fa-plus"></i> Add Review
+        </button>
+      </div>
+
+      <div id="review-list" class="review-list"></div>
+
+      <div class="sentiment-summary hidden" id="sentiment-summary">
+        <div class="sentiment-bar-container">
+          <span class="pos-label">Positive</span>
+          <div class="sentiment-bar">
+            <div class="fill pos-fill" id="pos-fill"></div>
+          </div>
+          <span class="neg-label">Negative</span>
+          <div class="sentiment-bar">
+            <div class="fill neg-fill" id="neg-fill"></div>
+          </div>
+        </div>
+        <p id="sentiment-score-text"></p>
+      </div>
+
+      <div class="nav-btns">
+        <button class="btn btn-back" onclick="goToStep(1)">← Back</button>
+        <button class="btn btn-next" onclick="goToStep(3)">Next: Seller Details →</button>
+      </div>
+    </section>
+
+    <!-- STEP 3: SELLER TRUST SCORE -->
+    <section class="card hidden" id="section-3">
+      <div class="card-header">
+        <span class="card-icon">🏪</span>
+        <h2>Step 3: Seller Trust Evaluation</h2>
+      </div>
+      <p class="card-desc">Provide seller information to evaluate their trustworthiness.</p>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Seller Rating (1–5 stars)</label>
+          <div class="star-rating" id="starRating">
+            <span class="star" data-val="1">★</span>
+            <span class="star" data-val="2">★</span>
+            <span class="star" data-val="3">★</span>
+            <span class="star" data-val="4">★</span>
+            <span class="star" data-val="5">★</span>
+          </div>
+          <input type="hidden" id="sellerRating" value="0" />
+        </div>
+
+        <div class="form-group">
+          <label>Number of Complaints</label>
+          <input type="number" id="sellerComplaints" placeholder="e.g. 5" min="0" />
+        </div>
+
+        <div class="form-group">
+          <label>Return Rate (%)</label>
+          <input type="number" id="sellerReturnRate" placeholder="e.g. 10" min="0" max="100" />
+        </div>
+
+        <div class="form-group">
+          <label>Seller Name</label>
+          <input type="text" id="sellerName" placeholder="e.g. TechMart Official" />
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="calcSellerScore()">
+        <i class="fas fa-calculator"></i> Calculate Trust Score
+      </button>
+
+      <div id="seller-result" class="result-box hidden"></div>
+
+      <div class="nav-btns">
+        <button class="btn btn-back" onclick="goToStep(2)">← Back</button>
+        <button class="btn btn-next" onclick="goToStep(4)">Next: Report Product →</button>
+      </div>
+    </section>
+
+    <!-- STEP 4: USER REPORTING -->
+    <section class="card hidden" id="section-4">
+      <div class="card-header">
+        <span class="card-icon">🚨</span>
+        <h2>Step 4: User Reporting</h2>
+      </div>
+      <p class="card-desc">Report any suspicious activity or fake product evidence. This is optional but helps the community.</p>
+
+      <div class="form-group">
+        <label>Select Issue Type</label>
+        <select id="issueType">
+          <option value="">-- Select --</option>
+          <option value="fake_packaging">Fake Packaging</option>
+          <option value="wrong_product">Wrong Product Received</option>
+          <option value="qr_mismatch">QR Code Mismatch</option>
+          <option value="low_quality">Suspiciously Low Quality</option>
+          <option value="seller_fraud">Seller Fraud Suspected</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Describe the Issue</label>
+        <textarea id="reportDesc" placeholder="Describe what makes you suspect this product is fake..."></textarea>
+      </div>
+
+      <button class="btn btn-danger" onclick="submitReport()">
+        <i class="fas fa-flag"></i> Submit Report
+      </button>
+
+      <div id="report-status" class="result-box hidden"></div>
+
+      <div class="nav-btns">
+        <button class="btn btn-back" onclick="goToStep(3)">← Back</button>
+        <button class="btn btn-next btn-calculate" onclick="calculateFinalScore()">
+          🧮 Calculate Authenticity Score
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 5: FINAL RESULT -->
+    <section class="card hidden" id="section-5">
+      <div class="card-header">
+        <span class="card-icon">📊</span>
+        <h2>Step 5: Authenticity Result</h2>
+      </div>
+
+      <div class="result-display" id="result-display">
+        <div class="score-circle" id="scoreCircle">
+          <div class="score-number" id="scoreNumber">--</div>
+          <div class="score-label">/ 100</div>
+        </div>
+
+        <div class="verdict-badge" id="verdictBadge">--</div>
+
+        <div class="score-breakdown">
+          <h3>Score Breakdown</h3>
+          <div class="breakdown-grid" id="breakdownGrid"></div>
+        </div>
+
+        <div class="product-info-box" id="productInfoBox"></div>
+
+        <div class="action-buttons">
+          <button class="btn btn-primary" onclick="resetAll()">
+            <i class="fas fa-redo"></i> Check Another Product
+          </button>
+          <button class="btn btn-secondary" onclick="sendToBackend()">
+            <i class="fas fa-save"></i> Save to Database
+          </button>
+        </div>
+
+        <div id="save-status" class="result-box hidden"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>AuthentiCheck &copy; 2025 | Protecting Consumers Through Multi-Layer Verification</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
